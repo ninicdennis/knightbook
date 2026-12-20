@@ -1,6 +1,64 @@
 {
   "releases": [
     {
+      "version": "0.4.1",
+      "channel": "preview",
+      "date": "2026-12-20",
+      "notesUrl": "https://github.com/ninicdennis/knightbook/releases/tag/v0.4.1",
+      "withdrawn": false,
+      "knownIssues": [
+        "The installers are not signed. Windows SmartScreen warns before the installer runs.",
+        "The macOS app is not signed with an Apple developer certificate or notarized, so macOS blocks it the first time it is opened.",
+        "The installers for this release have not yet been tried on a clean computer."
+      ],
+      "assets": [
+        {
+          "os": "windows",
+          "arch": "x64",
+          "format": "nsis",
+          "minimumOs": "Windows 10 or later",
+          "url": "https://github.com/ninicdennis/knightbook/releases/download/v0.4.1/Knightbook-0.4.1-windows-x64.exe",
+          "filename": "Knightbook-0.4.1-windows-x64.exe",
+          "size": 135825095,
+          "sha256": "94d8875700ff8793679d49b9e51662f02be25eff488e360c6848176c0455b12a",
+          "signing": "unsigned"
+        },
+        {
+          "os": "macos",
+          "arch": "arm64",
+          "format": "dmg",
+          "minimumOs": "macOS 13 Ventura or later",
+          "url": "https://github.com/ninicdennis/knightbook/releases/download/v0.4.1/Knightbook-0.4.1-macos-arm64.dmg",
+          "filename": "Knightbook-0.4.1-macos-arm64.dmg",
+          "size": 171814459,
+          "sha256": "5f4b374de36654cdcf52775a1538c5955412f20312146a88f73273c4744f1fe3",
+          "signing": "unsigned"
+        },
+        {
+          "os": "macos",
+          "arch": "x64",
+          "format": "dmg",
+          "minimumOs": "macOS 13 Ventura or later",
+          "url": "https://github.com/ninicdennis/knightbook/releases/download/v0.4.1/Knightbook-0.4.1-macos-x64.dmg",
+          "filename": "Knightbook-0.4.1-macos-x64.dmg",
+          "size": 180527060,
+          "sha256": "09d9461a0f63cff474372049a3480213bd16f71c86203454752a40b155099873",
+          "signing": "unsigned"
+        },
+        {
+          "os": "linux",
+          "arch": "x64",
+          "format": "deb",
+          "minimumOs": "A current Debian or Ubuntu release still maintained by the distribution",
+          "url": "https://github.com/ninicdennis/knightbook/releases/download/v0.4.1/Knightbook-0.4.1-linux-amd64.deb",
+          "filename": "Knightbook-0.4.1-linux-amd64.deb",
+          "size": 134658288,
+          "sha256": "c6d2e5a91136c13f6bf6128a4d935c16c073a022690379ffd7f6128abcc1c5cf",
+          "signing": "unsigned"
+        }
+      ]
+    },
+    {
       "version": "0.4.0",
       "channel": "preview",
       "date": "2026-11-13",
