@@ -16,6 +16,7 @@ import {
   MAC_ARCHES,
   resolveTarget,
   stagingFolderFor,
+  unpackCommands,
 } from './node-runtime.mjs'
 
 /**
@@ -193,4 +194,30 @@ describe.runIf(process.env['STAGE_RUNTIME_NETWORK'] === '1')('against nodejs.org
       expect(await binaryArchitecture(binary)).toEqual({ format: 'mach-o', arch })
     }
   }, 600_000)
+})
+
+describe('choosing how to unpack the runtime', () => {
+  it("tries Windows' own tar by full path before whatever tar is first on PATH", () => {
+    const commands = unpackCommands('node.zip', 'zip', 'win32', { SystemRoot: 'D:\\Win' })
+    expect(commands.map(([command]) => command)).toEqual([
+      'D:\\Win\\System32\\tar.exe',
+      'tar',
+      'unzip',
+    ])
+    expect(commands[0][1]).toEqual(['-xf', 'node.zip'])
+  })
+
+  it('falls back to C:\\Windows when SystemRoot is not set', () => {
+    expect(unpackCommands('node.zip', 'zip', 'win32', {})[0][0]).toBe(
+      'C:\\Windows\\System32\\tar.exe',
+    )
+  })
+
+  it('keeps tar then unzip on macOS, and only unzip for a zip built on Linux', () => {
+    expect(unpackCommands('n.tar.gz', 'tar.gz', 'darwin', {}).map(([c]) => c)).toEqual([
+      'tar',
+      'unzip',
+    ])
+    expect(unpackCommands('n.zip', 'zip', 'linux', {}).map(([c]) => c)).toEqual(['unzip'])
+  })
 })

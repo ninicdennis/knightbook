@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { chmod, mkdir, mkdtemp, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, win32 } from 'node:path'
 
 /**
  * Obtains the Node runtime a release ships, for a named target rather than for
@@ -138,6 +138,25 @@ async function run(command, args, cwd) {
 }
 
 /**
+ * The commands to try, in order, for one archive. On Windows the system's own
+ * bsdtar (System32\tar.exe) comes first by full path: a bare `tar` resolves to
+ * whichever is first on PATH, and on GitHub's Windows runners from December
+ * 2026 that is Git's GNU tar, which cannot read zip and exits 2.
+ */
+export function unpackCommands(file, kind, platform = process.platform, env = process.env) {
+  if (kind === 'zip' && platform === 'linux') return [['unzip', ['-q', file]]]
+  const attempts = [
+    ['tar', ['-xf', file]],
+    ['unzip', ['-q', file]],
+  ]
+  if (platform === 'win32') {
+    const systemTar = win32.join(env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe')
+    attempts.unshift([systemTar, ['-xf', file]])
+  }
+  return attempts
+}
+
+/**
  * Unpacks with a tool the operating system already has, because adding an
  * archive dependency to a build script to extract one file is not worth it.
  * `tar` reads both formats on Windows and macOS; GNU tar on Linux does not read
@@ -151,13 +170,7 @@ async function extract(archive, kind, into) {
    * system one.
    */
   const file = basename(archive)
-  const attempts =
-    kind === 'zip' && process.platform === 'linux'
-      ? [['unzip', ['-q', file]]]
-      : [
-          ['tar', ['-xf', file]],
-          ['unzip', ['-q', file]],
-        ]
+  const attempts = unpackCommands(file, kind)
 
   const reasons = []
   for (const [command, args] of attempts) {
